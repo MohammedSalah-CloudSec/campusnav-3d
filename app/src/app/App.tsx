@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from 'react'
+import { demoPlaces, demoStarts } from '../data/explore-demo'
+import { findPlaces } from '../domain/explore'
+import type { CategoryFilter, Level, Place, ViewMode } from '../domain/explore'
+import { Icon } from '../ui/Icon'
+import { MapViewport } from '../ui/MapViewport'
+import type { CameraCommand } from '../scene/camera-command'
+import { PlaceResults, PlaceSearch } from '../ui/PlaceSearch'
+import { RoomDetails } from '../ui/RoomDetails'
+import '../styles/App.css'
+
+function App() {
+  const [level, setLevel] = useState<Level>(1)
+  const [mode, setMode] = useState<ViewMode>('single')
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<CategoryFilter>('All')
+  const [levelFilter, setLevelFilter] = useState<Level | 'all'>('all')
+  const [selectedId, setSelectedId] = useState<string>()
+  const [expanded, setExpanded] = useState(false)
+  const [startId, setStartId] = useState('')
+  const [textView, setTextView] = useState(false)
+  const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null)
+  const [focusRequest, setFocusRequest] = useState(0)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const panelContent = useRef<HTMLDivElement>(null)
+  const resultHeading = useRef<HTMLHeadingElement>(null)
+  const lastTrigger = useRef<HTMLButtonElement>(null)
+  const selectedPlace = demoPlaces.find((place) => place.id === selectedId)
+  const directoryLevel = textView && !query.trim() && levelFilter === 'all' ? level : levelFilter
+  const results = findPlaces(demoPlaces, query, category, directoryLevel)
+
+  useEffect(() => {
+    if (focusRequest > 0) panelContent.current?.focus()
+  }, [focusRequest])
+
+  function openPanel() {
+    setExpanded(true)
+    setFocusRequest((request) => request + 1)
+  }
+
+  function selectPlace(place: Place, trigger?: HTMLButtonElement) {
+    lastTrigger.current = trigger ?? null
+    setSelectedId(place.id)
+    setLevel(place.level)
+    openPanel()
+  }
+
+  function selectScenePlace(id: string, trigger?: HTMLButtonElement) {
+    const place = demoPlaces.find((item) => item.id === id)
+    if (place) selectPlace(place, trigger)
+  }
+
+  function closeDetails() {
+    setSelectedId(undefined)
+    const trigger = lastTrigger.current
+    if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus()
+    if (document.activeElement !== trigger) searchInput.current?.focus()
+  }
+
+  function showOnMap() {
+    if (!selectedPlace) return
+
+    setLevel(selectedPlace.level)
+    setMode('single')
+    setTextView(false)
+    setCameraCommand({ action: 'reset' })
+    resultHeading.current?.focus()
+  }
+
+  return (
+    <>
+      <header className="site-header">
+        <div className="identity">
+          <span className="brand-mark"><Icon name="compass" /></span>
+          <div>
+            <p className="brand-name">CampusNav 3D</p>
+            <p className="brand-subtitle">FTMK Edition</p>
+          </div>
+        </div>
+        <span className="demo-label">Fictional preview</span>
+        <button className="secondary-button text-toggle" type="button" aria-pressed={textView}
+          onClick={() => setTextView(!textView)}><Icon name="text" /> Text view</button>
+      </header>
+
+      <main className="workspace">
+        <PlaceSearch query={query} category={category} level={levelFilter} inputRef={searchInput}
+          onQuery={(value) => { setQuery(value); setExpanded(true) }}
+          onCategory={(value) => { setCategory(value); setExpanded(true) }}
+          onLevel={(value) => { setLevelFilter(value); setExpanded(true) }}
+          onSubmit={openPanel} />
+
+        <div className="map-region">
+          <h2 ref={resultHeading} tabIndex={-1} className="sr-only">Map and level controls</h2>
+          <MapViewport level={level} mode={mode} textView={textView} command={cameraCommand}
+            selectedId={selectedId} places={demoPlaces}
+            onLevel={setLevel} onMode={setMode} onCameraCommand={setCameraCommand} onSelect={selectScenePlace} />
+        </div>
+
+        <div className="info-panel" data-expanded={expanded}>
+          <button type="button" className="sheet-toggle" aria-expanded={expanded}
+            aria-controls="explore-panel" onClick={() => setExpanded(!expanded)}>
+            <span><strong>{selectedPlace?.name ?? 'Demo places'}</strong>
+              <small>{selectedPlace ? `Level ${selectedPlace.level} · Details and directions`
+                : `${results.length} rooms · Expand to browse`}</small></span>
+            <Icon name="chevron" />
+          </button>
+          <div id="explore-panel" className="panel-content" ref={panelContent} tabIndex={-1}>
+            {selectedPlace && (
+              <RoomDetails place={selectedPlace} starts={demoStarts} startId={startId}
+                onStart={setStartId} onShowOnMap={showOnMap} onClose={closeDetails} />
+            )}
+            <section aria-labelledby="results-heading" className="directory">
+              <div className="directory-heading">
+                <h2 id="results-heading">{query.trim() ? 'Search results' : 'Demo places'}</h2>
+                <span>{results.length} {results.length === 1 ? 'place' : 'places'}</span>
+              </div>
+              <PlaceResults places={results} selectedId={selectedId} onSelect={selectPlace} />
+            </section>
+          </div>
+        </div>
+      </main>
+    </>
+  )
+}
+
+export default App
