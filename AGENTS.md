@@ -24,7 +24,9 @@
 
 ## Git workflow
 
-- Review `git status`, the diff, and the staged diff before every commit. Run checks relevant to the staged changes.
-- Make focused commits for work actually completed. Use meaningful Conventional Commit messages such as `feat:`, `fix:`, `docs:`, or `chore:`. Use actual commit timestamps.
+- Review the working tree with `git status` before starting each step. Implement only the step the user approved.
+- Update [CHANGELOG.md](CHANGELOG.md) with completed milestones. Run all checks relevant to the step, report the actual results, and wait for the user's approval of that step before committing or pushing.
+- After approval, review `git status`, the diff, and the staged diff. Make a focused commit with a meaningful Conventional Commit message such as `feat:`, `fix:`, `docs:`, or `chore:`. Use actual timestamps and never fabricate commits or backdate them.
+- Confirm the GitHub repository is private before pushing to `origin/main`. After the push, verify that local `HEAD` matches both `origin/main` and GitHub's `main`.
 - Keep secrets, personal or confidential information, and unauthorized university records or assets out of commits and uploads. Inspect staged content even where ignore rules exist.
-- Keep the GitHub repository private. Request approval before publishing or changing repository visibility. Never rewrite history or force-push without explicit approval.
+- Keep the GitHub repository private. Request approval before publishing or changing repository visibility. Never force-push. Never rewrite history without explicit approval.
