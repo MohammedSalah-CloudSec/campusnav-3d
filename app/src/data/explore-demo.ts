@@ -1,20 +1,23 @@
-import type { Place, StartPoint } from '../domain/explore'
+import { levels } from '../domain/explore'
+import type { Category, Place } from '../domain/explore'
 
-// Internal shell preview. No names, positions or identifiers are university records.
-export const demoPlaces: readonly Place[] = [
-  { id: 'demo-101', code: 'D101', name: 'Computing Lab', category: 'Lab', level: 1,
-    description: 'A fictional teaching lab for trying room search and selection.' },
-  { id: 'demo-102', code: 'D102', name: 'Classroom Studio', category: 'Classroom', level: 1,
-    description: 'A fictional classroom in the shell preview.' },
-  { id: 'demo-201', code: 'D201', name: 'Media Lab', category: 'Lab', level: 2,
-    description: 'A fictional lab for trying selection across floors.' },
-  { id: 'demo-301', code: 'D301', name: 'Seminar Room', category: 'Classroom', level: 3,
-    description: 'A fictional classroom on the third demo level.' },
-  { id: 'demo-401', code: 'D401', name: 'Systems Lab', category: 'Lab', level: 4,
-    description: 'A fictional lab on the highest demo level.' },
+const roomNames: readonly (readonly [string, Category])[][] = [
+  [['Computing Lab', 'Lab'], ['Classroom Studio', 'Classroom'], ['Design Lab', 'Lab'], ['Maple Classroom', 'Classroom'], ['Networks Lab', 'Lab'], ['Demo Faculty Office', 'Office']],
+  [['Media Lab', 'Lab'], ['Audio Lab', 'Lab'], ['Willow Classroom', 'Classroom'], ['Illustration Lab', 'Lab'], ['Pine Classroom', 'Classroom'], ['Animation Studio', 'Classroom']],
+  [['Seminar Room', 'Classroom'], ['Robotics Lab', 'Lab'], ['Spruce Classroom', 'Classroom'], ['Physics Lab', 'Lab'], ['Hawthorn Classroom', 'Classroom'], ['Electronics Lab', 'Lab']],
+  [['Systems Lab', 'Lab'], ['Orchard Classroom', 'Classroom'], ['Software Lab', 'Lab'], ['Elm Classroom', 'Classroom'], ['Simulation Lab', 'Lab'], ['Oak Classroom', 'Classroom']],
 ]
 
-export const demoStarts: readonly StartPoint[] = [
-  { id: 'demo-entrance', name: 'Demo main entrance', level: 1 },
-  { id: 'demo-landing', name: 'Demo stair landing', level: 2 },
-]
+export function makeDemoPlaces(id: string, prefix: string, alternative: boolean): Place[] {
+  return levels.flatMap((level) => roomNames[level - 1]!.map(([name, category], index) => {
+    const number = level * 100 + index + 1
+    return {
+      id: `${id}-${number}`,
+      code: `${prefix}${number}`,
+      level,
+      name: alternative ? `Annex ${name}` : name,
+      category,
+      description: `A fictional ${category === 'Lab' ? 'laboratory' : category.toLowerCase()} in this demo building.`,
+    }
+  }))
+}

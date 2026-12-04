@@ -1,9 +1,12 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import type { Level, Place, ViewMode } from '../domain/explore'
+import type { BuildingFloor } from '../domain/building'
 import { levels } from '../domain/explore'
 import type { CameraCommand } from '../scene/camera-command'
 import { SceneBoundary } from '../scene/SceneBoundary'
 import { Icon } from './Icon'
+import { MapLegend } from './MapLegend'
+import type { mapStyle } from '../styles/map-style'
 
 const BuildingCanvas = lazy(() =>
   import('../scene/BuildingCanvas').then((module) => ({ default: module.BuildingCanvas })),
@@ -17,6 +20,8 @@ interface ViewportProps {
   command: CameraCommand | null
   selectedId: string | undefined
   places: readonly Place[]
+  reference: boolean
+  floors: readonly BuildingFloor[]
   onLevel: (level: Level) => void
   onMode: (mode: ViewMode) => void
   onCameraCommand: (command: CameraCommand) => void
@@ -24,7 +29,7 @@ interface ViewportProps {
 }
 
 export function MapViewport({
-  level, mode, textView, command, selectedId, places,
+  level, mode, textView, command, selectedId, places, floors, reference,
   onLevel, onMode, onCameraCommand, onSelect,
 }: ViewportProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
@@ -33,6 +38,17 @@ export function MapViewport({
   const onFailure = useCallback(() => setStatus('unavailable'), [])
   const unavailable = status === 'unavailable'
   const showScene = !textView && !unavailable
+  const activeFloor = floors.find((floor) => floor.level === level)
+  const visibleFloors = mode === 'exploded' ? floors : activeFloor ? [activeFloor] : []
+  const visibleIds = new Set(visibleFloors.flatMap((floor) => floor.rooms.map((room) => room.placeId)))
+  const legendEntries = new Set<keyof typeof mapStyle>()
+  for (const place of places) if (visibleIds.has(place.id)) legendEntries.add(place.category)
+  if (visibleFloors.some((floor) => floor.corridors.length)) legendEntries.add('corridor')
+  for (const floor of visibleFloors) {
+    if (floor.planStairs?.length) legendEntries.add('stairs')
+    for (const connector of floor.connectors) legendEntries.add(connector.kind)
+  }
+  if (selectedId && visibleIds.has(selectedId)) legendEntries.add('selection')
 
   function retry() {
     setAttempt((value) => value + 1)
@@ -53,7 +69,11 @@ export function MapViewport({
             </button>
           </div>
         )}
-        <p className="map-level" role="status">
+        {showScene && mode === 'single' && (
+          <button type="button" className="secondary-button top-down" disabled={status !== 'ready'}
+            onClick={() => onCameraCommand({ action: 'top-down' })}>Top-down</button>
+        )}
+        <p className={`map-level ${showScene && mode === 'exploded' ? 'active-level' : ''}`} role="status">
           Level {level}{showScene && mode === 'exploded' ? ' · Four-level view' : ''}
         </p>
       </div>
@@ -66,37 +86,40 @@ export function MapViewport({
       </div>
       {showScene ? (
         <>
-          <div className="map-stage" aria-label="Fictional 3D map">
+          <div className="map-stage" aria-label={reference ? 'Schematic 3D floor plan of FTMK' : 'Fictional 3D map'}>
             <SceneBoundary key={attempt} onFailure={onFailure}>
               <Suspense fallback={null}>
                 <BuildingCanvas level={level} mode={mode} command={command}
-                  selectedId={selectedId} places={places} onLevel={onLevel} onSelect={onSelect}
+                  selectedId={selectedId} places={places} floors={floors} onLevel={onLevel} onSelect={onSelect}
                   onReady={onReady} onFailure={onFailure} />
               </Suspense>
             </SceneBoundary>
             {status === 'loading' && <p role="status" className="scene-loading">Loading 3D map…</p>}
           </div>
-          <div className="zoom-controls" role="group" aria-label="3D camera controls">
-            <button type="button" className="icon-button" aria-label="Zoom in"
-              disabled={status !== 'ready'} onClick={() => onCameraCommand({ action: 'zoom-in' })}>
-              <Icon name="plus" />
-            </button>
-            <button type="button" className="icon-button" aria-label="Zoom out"
-              disabled={status !== 'ready'} onClick={() => onCameraCommand({ action: 'zoom-out' })}>
-              <Icon name="minus" />
-            </button>
-            <button type="button" className="icon-button" aria-label="Reset camera"
-              disabled={status !== 'ready'} onClick={() => onCameraCommand({ action: 'reset' })}>
-              <Icon name="reset" />
-            </button>
+          <div className="map-footer">
+            <div className="zoom-controls" role="group" aria-label="3D camera controls">
+              <button type="button" className="icon-button" aria-label="Zoom in"
+                disabled={status !== 'ready'} onClick={() => onCameraCommand({ action: 'zoom-in' })}>
+                <Icon name="plus" />
+              </button>
+              <button type="button" className="icon-button" aria-label="Zoom out"
+                disabled={status !== 'ready'} onClick={() => onCameraCommand({ action: 'zoom-out' })}>
+                <Icon name="minus" />
+              </button>
+              <button type="button" className="icon-button" aria-label="Reset camera"
+                disabled={status !== 'ready'} onClick={() => onCameraCommand({ action: 'reset' })}>
+                <Icon name="reset" />
+              </button>
+            </div>
+            <MapLegend entries={legendEntries} planReference={reference} />
+            <p className="schematic-caption">{reference ? 'PDF schematic · Illustrative relief · Not to scale' : 'Fictional 3D model · Not to scale'}</p>
           </div>
-          <p className="schematic-caption">Fictional 3D model · Not to scale</p>
         </>
       ) : (
         <div className="text-fallback">
           <h2>{textView ? 'Explore by text' : '3D map unavailable'}</h2>
           {unavailable && !textView && <p role="status">The 3D view could not run on this device.</p>}
-          <p>Search or browse demo rooms below. Room details and manual start selection work without the map.</p>
+          <p>{reference ? 'Search or browse the FTMK room directory without the map.' : 'Search or browse demo rooms below. Room details and manual start selection work without the map.'}</p>
           {!textView && (
             <button type="button" className="secondary-button" onClick={retry}>Retry 3D map</button>
           )}

@@ -42,6 +42,8 @@ The source record describes provenance; its presence alone does not confer permi
 
 ## Procedural geometry extension (proposed version 2)
 
+Step 07 defines a separate internal fictional dataset with `kind: "fictional"` and `frame: "local-xz-arbitrary-units"`. Its four floor records hold slab and corridor polygons, room polygons keyed by place ID, label anchors, and doorway gaps measured along indexed polygon edges. Stair and lift display records have stable connector IDs. Place metadata and the `demo-only` graph are separate collections. Nodes record floor-local X/Z positions and refer to rooms or connectors as applicable. Edges are directed references with a connection kind. Their presence implies neither verified access nor measured distance. This fixture contract is separate from the authorized production release.
+
 Add a separate `floorGeometry` collection to the planned version 2 release. Version 1 retains its strict field checks. An empty collection represents no approved geometry. A floor can still provide approved text details when its geometry is absent.
 
 | Record | Fields | Validation and meaning |

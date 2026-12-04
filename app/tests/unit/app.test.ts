@@ -2,10 +2,10 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import App from '../../src/app/App.tsx'
-import { demoPlaces } from '../../src/data/explore-demo'
+import { demoBuildings } from '../../src/data/demo-building'
 import { findPlaces } from '../../src/domain/explore'
 
-test('the shell starts with the labeled fictional schematic and four levels', () => {
+test('the shell starts with the labeled fictional 3D model and four levels', () => {
   const markup = renderToStaticMarkup(createElement(App))
 
   expect(markup).toContain('CampusNav 3D')
@@ -15,7 +15,8 @@ test('the shell starts with the labeled fictional schematic and four levels', ()
 })
 
 test('demo search combines room codes, category and level filters', () => {
-  expect(findPlaces(demoPlaces, ' d201 LAB ', 'Lab', 2).map((place) => place.id)).toEqual(['demo-201'])
-  expect(findPlaces(demoPlaces, 'd201', 'Classroom', 'all')).toEqual([])
-  expect(findPlaces(demoPlaces, 'd201', 'All', 3)).toEqual([])
+  const { places } = demoBuildings.atlas
+  expect(findPlaces(places, ' d201 LAB ', 'Lab', 2).map((place) => place.id)).toEqual(['atlas-201'])
+  expect(findPlaces(places, 'd201', 'Classroom', 'all')).toEqual([])
+  expect(findPlaces(places, 'd201', 'All', 3)).toEqual([])
 })

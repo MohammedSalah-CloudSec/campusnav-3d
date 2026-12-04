@@ -13,6 +13,8 @@ const paths = {
   close: <path d="m6 6 12 12M18 6 6 18" />,
   text: <path d="M5 6h14M5 12h14M5 18h9" />,
   pin: <><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+  stairs: <path d="M3 18h6v-5h6V8h6" />,
+  lift: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="m8 11 2-2 2 2m-2-2v6m2-2 2 2 2-2m-2 2V9" /></>,
 } as const
 
 export function Icon({ name }: { name: keyof typeof paths }) {

@@ -19,6 +19,13 @@ Use semantic headings, labeled forms and native controls where possible. Let Ent
 - **Exploded View** separates the four floors vertically while preserving their order. Label each floor, keep the active selection identifiable, and show transition markers in pairs. Floor switching and view switching preserve the route. Use a short motion transition only when motion is allowed, with an immediate change under reduced-motion preferences.
 - **Text view** provides floor selection, details, and ordered route steps. If an approved flat floor image exists, use it as supporting context. For WebGL initialization failure, context loss, or a recoverable scene failure, keep controls working and offer a retry alongside the textual experience. Put essential controls and directions in HTML so they are available without focusing or manipulating the canvas.
 
+## Indoor map clarity
+
+- Use the shared map palette for labs, classrooms, offices, other spaces, corridors, stairs and elevators. Distinguish adjacent spaces with polygon borders even when they share a category. Show the selected room with a teal fill and a darker perimeter. Apply wall styling only to walls supported by the dataset.
+- In Exploded View, emphasize the active floor with a blue perimeter, stronger room colors, and an explicit Active label. In Single Floor and Top-down, fit the scene to its bounds and leave space for the controls.
+- Use compact room identifiers. Keep selection and focused labels available when in view, suppress competing labels, and allow closer label spacing when zoomed in. Search and the HTML directory provide access to places with hidden map labels.
+- Provide a compact, collapsible legend for symbols and categories in the current view. Connector icons in Atlas and Annex use fictional dataset locations. The local FTMK preview constructs shallow blue-gray steps between the existing PDF tread lines. Contrasting tread edges help in Top-down view. Small icons mark source stair locations where there is room, and the icons recede at close zoom to expose the treads. Tier heights are illustrative and stair geometry stays inside the traced flights. The preview omits lifts, entrances and other connector markers without source evidence, and stair geometry is separate from navigable connectors.
+
 ## Route and position states
 
 | State | User sees |

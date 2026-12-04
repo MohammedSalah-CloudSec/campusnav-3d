@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { demoPlaces, demoStarts } from '../data/explore-demo'
+import { getDemoBuilding, getDemoStarts } from '../data/building-repository'
+import { loadLocalReference } from '../data/local-reference'
+import type { LocalReference } from '../data/local-reference'
+import type { DemoBuildingDataset } from '../domain/building'
 import { findPlaces } from '../domain/explore'
-import type { CategoryFilter, Level, Place, ViewMode } from '../domain/explore'
+import type { CategoryFilter, Level, Place, StartPoint, ViewMode } from '../domain/explore'
 import { Icon } from '../ui/Icon'
 import { MapViewport } from '../ui/MapViewport'
 import type { CameraCommand } from '../scene/camera-command'
@@ -10,6 +13,35 @@ import { RoomDetails } from '../ui/RoomDetails'
 import '../styles/App.css'
 
 function App() {
+  const params = typeof window === 'undefined' ? undefined : new URLSearchParams(window.location.search)
+  if (import.meta.env.DEV && params?.get('preview') === 'ftmk') return <ReferenceApp />
+  return <DemoApp scenario={params?.get('demo') ?? null} />
+}
+
+function ReferenceApp() {
+  const [result, setResult] = useState<LocalReference | 'unavailable' | null>(null)
+  useEffect(() => {
+    const request = new AbortController()
+    void loadLocalReference(request.signal).then(setResult, () => {
+      if (!request.signal.aborted) setResult('unavailable')
+    })
+    return () => request.abort()
+  }, [])
+  if (result === 'unavailable') return <main role="alert">The local FTMK plan could not be loaded.</main>
+  if (!result) return <main role="status">Loading the local FTMK plan…</main>
+  return <BuildingApp key={result.id} dataset={result} starts={[]} />
+}
+
+function DemoApp({ scenario }: { scenario: string | null }) {
+  const [result] = useState(() => getDemoBuilding(scenario))
+  if (!result.ok) return <main role="alert">The fictional building dataset could not be loaded.</main>
+  return <BuildingApp key={result.dataset.id} dataset={result.dataset} starts={getDemoStarts(result.dataset)} />
+}
+
+function BuildingApp({ dataset, starts }: {
+  dataset: DemoBuildingDataset | LocalReference
+  starts: readonly StartPoint[]
+}) {
   const [level, setLevel] = useState<Level>(1)
   const [mode, setMode] = useState<ViewMode>('single')
   const [query, setQuery] = useState('')
@@ -25,9 +57,14 @@ function App() {
   const panelContent = useRef<HTMLDivElement>(null)
   const resultHeading = useRef<HTMLHeadingElement>(null)
   const lastTrigger = useRef<HTMLButtonElement>(null)
-  const selectedPlace = demoPlaces.find((place) => place.id === selectedId)
+  const { places } = dataset
+  const reference = dataset.kind === 'local-reference'
+  const directoryTitle = reference ? 'FTMK spaces' : 'Demo places'
+  const selectedPlace = places.find((place) => place.id === selectedId)
+  const hasFootprint = selectedPlace !== undefined && dataset.floors.some((floor) =>
+    floor.rooms.some((room) => room.placeId === selectedPlace.id))
   const directoryLevel = textView && !query.trim() && levelFilter === 'all' ? level : levelFilter
-  const results = findPlaces(demoPlaces, query, category, directoryLevel)
+  const results = findPlaces(places, query, category, directoryLevel)
 
   useEffect(() => {
     if (focusRequest > 0) panelContent.current?.focus()
@@ -46,7 +83,7 @@ function App() {
   }
 
   function selectScenePlace(id: string, trigger?: HTMLButtonElement) {
-    const place = demoPlaces.find((item) => item.id === id)
+    const place = places.find((item) => item.id === id)
     if (place) selectPlace(place, trigger)
   }
 
@@ -77,13 +114,14 @@ function App() {
             <p className="brand-subtitle">FTMK Edition</p>
           </div>
         </div>
-        <span className="demo-label">Fictional preview</span>
+        <span className="demo-label">{reference ? 'Local plan preview · FTMK' : `Fictional preview · ${dataset.name}`}</span>
         <button className="secondary-button text-toggle" type="button" aria-pressed={textView}
           onClick={() => setTextView(!textView)}><Icon name="text" /> Text view</button>
       </header>
 
       <main className="workspace">
-        <PlaceSearch query={query} category={category} level={levelFilter} inputRef={searchInput}
+        <PlaceSearch query={query} category={category} availableCategories={new Set(places.map((place) => place.category))}
+          level={levelFilter} inputRef={searchInput} reference={reference}
           onQuery={(value) => { setQuery(value); setExpanded(true) }}
           onCategory={(value) => { setCategory(value); setExpanded(true) }}
           onLevel={(value) => { setLevelFilter(value); setExpanded(true) }}
@@ -92,26 +130,26 @@ function App() {
         <div className="map-region">
           <h2 ref={resultHeading} tabIndex={-1} className="sr-only">Map and level controls</h2>
           <MapViewport level={level} mode={mode} textView={textView} command={cameraCommand}
-            selectedId={selectedId} places={demoPlaces}
+            selectedId={selectedId} places={places} floors={dataset.floors} reference={reference}
             onLevel={setLevel} onMode={setMode} onCameraCommand={setCameraCommand} onSelect={selectScenePlace} />
         </div>
 
         <div className="info-panel" data-expanded={expanded}>
           <button type="button" className="sheet-toggle" aria-expanded={expanded}
             aria-controls="explore-panel" onClick={() => setExpanded(!expanded)}>
-            <span><strong>{selectedPlace?.name ?? 'Demo places'}</strong>
+            <span><strong>{selectedPlace?.name ?? directoryTitle}</strong>
               <small>{selectedPlace ? `Level ${selectedPlace.level} · Details and directions`
                 : `${results.length} rooms · Expand to browse`}</small></span>
             <Icon name="chevron" />
           </button>
           <div id="explore-panel" className="panel-content" ref={panelContent} tabIndex={-1}>
             {selectedPlace && (
-              <RoomDetails place={selectedPlace} starts={demoStarts} startId={startId}
+              <RoomDetails place={selectedPlace} starts={starts} startId={startId} reference={reference} hasFootprint={hasFootprint}
                 onStart={setStartId} onShowOnMap={showOnMap} onClose={closeDetails} />
             )}
             <section aria-labelledby="results-heading" className="directory">
               <div className="directory-heading">
-                <h2 id="results-heading">{query.trim() ? 'Search results' : 'Demo places'}</h2>
+                <h2 id="results-heading">{query.trim() ? 'Search results' : directoryTitle}</h2>
                 <span>{results.length} {results.length === 1 ? 'place' : 'places'}</span>
               </div>
               <PlaceResults places={results} selectedId={selectedId} onSelect={selectPlace} />

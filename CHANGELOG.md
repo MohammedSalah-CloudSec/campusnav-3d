@@ -1,5 +1,28 @@
 # CampusNav 3D changelog
 
+## Phase 01 / Step 07.2
+
+- Refined the Step 07.2 local preview with stylized stair tiers built between the PDF's matching tread lines. They preserve the plan alignment, use illustrative heights, and stay separate from the navigation graph.
+
+## Phase 01 / Step 07.1
+
+- Added a shared category palette, room outlines, full-room selection, and stronger active-floor styling in Exploded View.
+- Added a collapsible map legend, smaller zoom-aware labels, and stair and elevator symbols driven by dataset records. Atlas and Annex include fictional office and connector examples.
+- Improved camera framing at narrow widths. Kept the workstation-local FTMK dataset unchanged. Its schematic preview shows source-backed outlines and omits unverified connector and corridor markers.
+
+## Local FTMK plan review
+
+- Added a development-only preview that reads a workstation-local floor plan and bilingual room directory. The data stays outside Git and the production bundle. The preview supports floor views, room search, and selection while Atlas and Annex remain available.
+- Kept campus directions unavailable pending verified routes and permission for a production release.
+
+## Phase 01 / Step 07 approved
+
+- Added Atlas and Annex, two fictional four-floor buildings with 24 rooms each. The scene renders editable polygons, doorway openings, entrances, stairs, and lift bays from validated data.
+- Improved compact camera framing and added a top-down camera preset. Verified the alternate dataset, room selection, and accessible WebGL fallback in Chromium. Captured four local review screenshots.
+- Separated the internal directed navigation fixtures from the geometry and room directory. Documented demo-first development and the later mandatory integration of authorized FTMK data.
+- Approved after type checking, lint, build, 16 Vitest tests, 5 Playwright tests, and an npm audit reporting zero known vulnerabilities. The local FTMK smoke check confirmed room search and disabled directions. Private source data and screenshots remain excluded from the checkpoint.
+- Remaining limitations include physical-device performance testing, the large lazy 3D bundle, and a Three.js deprecation warning.
+
 ## Phase 01 / Step 06 approved
 
 - Revalidated the existing interactive Three.js renderer in Chromium, including camera controls, room selection, mobile rendering, and WebGL fallback and recovery. Refreshed the local desktop and mobile screenshots for review.

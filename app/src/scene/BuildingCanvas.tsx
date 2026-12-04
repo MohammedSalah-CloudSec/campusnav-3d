@@ -1,15 +1,14 @@
 import { Canvas, useThree } from '@react-three/fiber'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
-import { demoBuilding } from '../data/demo-building'
 import { BuildingScene } from './BuildingScene'
 import { CameraRig } from './CameraRig'
 import type { CameraCommand } from './camera-command'
 import type { Level } from '../domain/explore'
-import { floorsForView, markersForView } from './floor-layout'
+import { floorBounds, floorsForView, markersForView } from './floor-layout'
 import { MarkerProjection, SceneMarkers } from './SceneMarkers'
 
-type SceneProps = Omit<ComponentProps<typeof BuildingScene>, 'floors'>
+type SceneProps = ComponentProps<typeof BuildingScene>
 
 interface CanvasProps extends SceneProps {
   command: CameraCommand | null
@@ -30,9 +29,13 @@ function CanvasLifecycle({ onReady, onFailure }: Pick<CanvasProps, 'onReady' | '
   return null
 }
 
-export function BuildingCanvas({ command, onReady, onFailure, onLevel, ...scene }: CanvasProps) {
+export function BuildingCanvas({ command, onReady, onFailure, onLevel, floors, ...scene }: CanvasProps) {
   const [supported, setSupported] = useState(false)
   const overlay = useRef<HTMLDivElement>(null)
+  const bounds = useMemo(() => floorBounds(floors), [floors])
+  const visibleFloors = useMemo(() => floorsForView(floors, scene.level, scene.mode), [floors, scene.level, scene.mode])
+  const markers = useMemo(() => markersForView(visibleFloors, scene.places, scene.mode, scene.level),
+    [visibleFloors, scene.places, scene.mode, scene.level])
 
   useEffect(() => {
     const probe = document.createElement('canvas')
@@ -55,17 +58,16 @@ export function BuildingCanvas({ command, onReady, onFailure, onLevel, ...scene 
 
   if (!supported) return null
 
-  const markers = markersForView(floorsForView(demoBuilding, scene.level, scene.mode), scene.places, scene.mode)
-
   return (
     <>
       <Canvas orthographic camera={{ near: 0.1, far: 160 }} frameloop="demand" dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
         style={{ position: 'absolute', inset: 0 }}
         aria-label="Interactive 3D demonstration building">
-        <CameraRig mode={scene.mode} command={command} />
-        <BuildingScene floors={demoBuilding} {...scene} />
-        <MarkerProjection overlay={overlay} markers={markers} />
+        <CameraRig mode={scene.mode} command={command} bounds={bounds}
+          schematic={floors.some((floor) => floor.referenceAreas !== undefined)} />
+        <BuildingScene floors={visibleFloors} {...scene} />
+        <MarkerProjection overlay={overlay} markers={markers} selectedId={scene.selectedId} />
         <CanvasLifecycle onReady={onReady} onFailure={onFailure} />
       </Canvas>
       <SceneMarkers overlay={overlay} markers={markers} level={scene.level} selectedId={scene.selectedId}

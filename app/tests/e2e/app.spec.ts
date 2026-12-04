@@ -12,10 +12,25 @@ async function observeRenderer(page: Page) {
 
   await page.addInitScript(() => {
     let draws = 0
-    const original = WebGL2RenderingContext.prototype.drawElements
-    WebGL2RenderingContext.prototype.drawElements = function (...args) {
-      original.apply(this, args)
+    const recordDraw = () => {
       document.documentElement.dataset.meshDraws = String(++draws)
+    }
+    const { drawElements, drawArrays, drawElementsInstanced, drawArraysInstanced } = WebGL2RenderingContext.prototype
+    WebGL2RenderingContext.prototype.drawElements = function (...args) {
+      drawElements.apply(this, args)
+      recordDraw()
+    }
+    WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+      drawArrays.apply(this, args)
+      recordDraw()
+    }
+    WebGL2RenderingContext.prototype.drawElementsInstanced = function (...args) {
+      drawElementsInstanced.apply(this, args)
+      recordDraw()
+    }
+    WebGL2RenderingContext.prototype.drawArraysInstanced = function (...args) {
+      drawArraysInstanced.apply(this, args)
+      recordDraw()
     }
   })
   return errors
@@ -51,7 +66,14 @@ test('desktop 3D renders, orbits, selects rooms, and keeps the shell in sync', a
   await expect.poll(() => meshDraws(page)).toBeGreaterThan(0)
   expect((await bounds(map)).x).toBeGreaterThanOrEqual((await bounds(search)).width - 1)
   await expect(map.getByRole('button', { name: 'Single Floor' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(map.locator('.map-marker')).toHaveCount(2)
+  await expect(map.locator('.map-marker')).toHaveCount(6)
+  await expect(map.getByRole('img', { name: 'Stairs on Level 1' })).toBeVisible()
+  await expect(map.getByRole('img', { name: 'Elevator on Level 1' })).toBeVisible()
+  const legend = map.getByText('Map legend', { exact: true })
+  await legend.press('Enter')
+  await expect(map.getByRole('list', { name: 'Map symbols' })).toContainText('Office')
+  await expect(map.getByRole('list', { name: 'Map symbols' })).toContainText('Corridor')
+  await legend.press('Enter')
 
   const first = await bounds(firstRoom)
   const second = await bounds(secondRoom)
@@ -91,7 +113,11 @@ test('desktop 3D renders, orbits, selects rooms, and keeps the shell in sync', a
   await page.mouse.click(first.x - 34, first.y + first.height / 2)
   await expect(page.getByRole('heading', { name: 'Computing Lab', exact: true })).toBeVisible()
   await expect(firstRoom).toHaveAttribute('aria-pressed', 'true')
-  if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/step-06-desktop-single.png`, fullPage: true })
+  if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/step-07-desktop-single.png`, fullPage: true })
+  const angled = await bounds(firstRoom)
+  await map.getByRole('button', { name: 'Top-down' }).click()
+  await expect.poll(async () => Math.abs((await bounds(firstRoom)).y - angled.y)).toBeGreaterThan(15)
+  if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/step-07-top-down.png`, fullPage: true })
 
   await map.getByRole('button', { name: 'Level 4', exact: true }).click()
   await expect(levelStatus).toHaveText('Level 4')
@@ -103,6 +129,8 @@ test('desktop 3D renders, orbits, selects rooms, and keeps the shell in sync', a
   const secondFloorMarker = map.getByRole('button', { name: 'Activate Level 2 in the scene' })
   await secondFloorMarker.click()
   await expect(secondFloorMarker).toHaveAttribute('aria-pressed', 'true')
+  await expect(secondFloorMarker).toContainText('Active')
+  await map.getByRole('button', { name: 'Activate Level 4 in the scene' }).click()
   await roomMarker(page, 'Systems Lab', 4).click()
   await expect(page.getByRole('heading', { name: 'Systems Lab', exact: true })).toBeVisible()
   await expect(levelStatus).toHaveText('Level 4 · Four-level view')
@@ -115,13 +143,13 @@ test('desktop 3D renders, orbits, selects rooms, and keeps the shell in sync', a
   await result.click()
   await expect(roomMarker(page, 'Media Lab', 2)).toHaveAttribute('aria-pressed', 'true')
   await expect(levelStatus).toHaveText('Level 2 · Four-level view')
-  await page.getByLabel('Starting point', { exact: true }).selectOption('demo-entrance')
+  await page.getByLabel('Starting point', { exact: true }).selectOption('atlas-entrance-1')
   await expect(page.getByRole('button', { name: 'Calculate route' })).toBeDisabled()
-  if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/step-06-desktop-exploded.png`, fullPage: true })
+  if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/step-07-desktop-exploded.png`, fullPage: true })
 
   await page.getByRole('button', { name: 'Show on map' }).click()
   await expect(levelStatus).toHaveText('Level 2')
-  await expect(map.locator('.map-marker')).toHaveCount(1)
+  await expect(map.locator('.map-marker')).toHaveCount(6)
   await expect(roomMarker(page, 'Media Lab', 2)).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Close room details' }).click()
   await expect(result).toBeFocused()
@@ -159,6 +187,12 @@ test.describe('mobile layout', () => {
     await floor.tap()
     const marker = roomMarker(page, 'Seminar Room', 3)
     await expect(marker).toBeVisible()
+    const frame = await bounds(canvas)
+    for (const label of await map.locator('.map-marker:visible').all()) {
+      const box = await bounds(label)
+      expect(box.x).toBeGreaterThanOrEqual(frame.x)
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width)
+    }
     await page.evaluate(() => new Promise<void>((resolve) => {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     }))
@@ -173,13 +207,24 @@ test.describe('mobile layout', () => {
     }))
     expect(await meshDraws(page)).toBe(idleDraws)
     if (screenshotDir) {
-      await page.screenshot({ path: `${screenshotDir}/step-06-mobile.png`, fullPage: true, scale: 'css' })
+      await page.screenshot({ path: `${screenshotDir}/step-07-mobile.png`, fullPage: true, scale: 'css' })
     }
 
     const beforeResize = (await bounds(canvas)).width
     await page.setViewportSize({ width: 320, height: 740 })
     await expect.poll(async () => (await bounds(canvas)).width).toBeLessThan(beforeResize)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    const legend = map.getByText('Map legend', { exact: true })
+    const symbols = map.getByRole('list', { name: 'Map symbols' })
+    await expect(symbols).toBeHidden()
+    await legend.tap()
+    await expect(symbols).toBeVisible()
+    const legendBounds = await bounds(symbols)
+    expect(legendBounds.x).toBeGreaterThanOrEqual(0)
+    expect(legendBounds.x + legendBounds.width).toBeLessThanOrEqual(320)
+    await expect(symbols.getByText('Office', { exact: true })).toHaveCount(0)
+    await legend.tap()
+    await expect(symbols).toBeHidden()
 
     await sheet.press('Enter')
     await expect(sheet).toHaveAttribute('aria-expanded', 'true')
@@ -194,6 +239,23 @@ test.describe('mobile layout', () => {
     await expect(page.getByRole('button', { name: /Seminar Room D301/ })).toBeVisible()
     expect(errors).toEqual([])
   })
+})
+
+test('loads and renders the alternate fictional building through the same shell', async ({ page }) => {
+  const errors = await observeRenderer(page)
+  await page.goto('/?demo=annex')
+  await expect(page.getByText('Fictional preview · Annex')).toBeVisible()
+  await expect.poll(() => meshDraws(page)).toBeGreaterThan(0)
+  await expect(roomMarker(page, 'Annex Computing Lab', 1)).toHaveText('A101')
+  await page.getByRole('button', { name: 'Offices', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Annex Demo Faculty Office A106/ })).toBeVisible()
+  await page.getByRole('button', { name: 'All places', exact: true }).click()
+  await page.getByRole('searchbox', { name: 'Search rooms' }).fill('A401')
+  await page.getByRole('button', { name: /Annex Systems Lab A401/ }).click()
+  await expect(page.getByRole('heading', { name: 'Annex Systems Lab', exact: true })).toBeVisible()
+  await expect(roomMarker(page, 'Annex Systems Lab', 4)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.map-level')).toHaveText('Level 4')
+  expect(errors).toEqual([])
 })
 
 test('retries after a lost WebGL context and retains the selected room', async ({ page }) => {

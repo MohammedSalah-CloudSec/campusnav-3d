@@ -6,6 +6,7 @@
 - The user approved the technology stack and base architecture. Complete the architecture review and obtain confirmation of the permitted hackathon development period before initializing the application, writing application code, installing project dependencies or downloading Playwright browsers. Record the organizer's rules and start/end times with their timezone in the readiness report. If the period is unclear, keep work at the documentation stage.
 - Use only authorized university records and assets. Verify that permission covers each field, the intended audience, and the proposed use. Use clearly marked artificial geometry and data confined to tests or an internal prototype when needed. Never present fixtures, inferred room assignments, or unverified paths as university information.
 - Keep final university modeling gated on an approved source, redistribution scope, and documented route verification. Keep ILMUcode deferred. Publishing and creating a public repository are outside this project's current authorization.
+- Complete and validate the internal prototype with explicitly fictional datasets first. Step 07 covers demo geometry and graph fixtures only. Authorized FTMK integration is a required later product milestone and keeps its separate approval and verification gates.
 
 ## Approved architecture
 

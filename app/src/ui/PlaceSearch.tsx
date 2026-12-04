@@ -7,11 +7,15 @@ const categories = [
   { value: 'All', label: 'All places' },
   { value: 'Lab', label: 'Labs' },
   { value: 'Classroom', label: 'Classrooms' },
+  { value: 'Space', label: 'Other spaces' },
+  { value: 'Office', label: 'Offices' },
 ] as const
 
 interface SearchProps {
   query: string
   category: CategoryFilter
+  availableCategories: ReadonlySet<CategoryFilter>
+  reference: boolean
   level: Level | 'all'
   inputRef: Ref<HTMLInputElement>
   onQuery: (query: string) => void
@@ -20,9 +24,9 @@ interface SearchProps {
   onSubmit: () => void
 }
 
-export function PlaceSearch({ query, category, level, inputRef, onQuery, onCategory, onLevel, onSubmit }: SearchProps) {
+export function PlaceSearch({ query, category, availableCategories, level, reference, inputRef, onQuery, onCategory, onLevel, onSubmit }: SearchProps) {
   return (
-    <form className="place-search" role="search" aria-label="Find a demo room"
+    <form className="place-search" role="search" aria-label={reference ? 'Find an FTMK room' : 'Find a demo room'}
       onSubmit={(event) => { event.preventDefault(); onSubmit() }}>
       <h1>Explore</h1>
       <div className="search-input">
@@ -40,7 +44,7 @@ export function PlaceSearch({ query, category, level, inputRef, onQuery, onCateg
       </div>
       <div className="search-filters">
         <div className="category-group" role="group" aria-label="Place category">
-          {categories.map(({ value, label }) => (
+          {categories.filter(({ value }) => value === 'All' || availableCategories.has(value)).map(({ value, label }) => (
             <button key={value} type="button" aria-pressed={category === value}
               onClick={() => onCategory(value)}>{label}</button>
           ))}
@@ -77,7 +81,7 @@ export function PlaceResults({ places, selectedId, onSelect }: {
                 <span className="place-icon"><Icon name={place.category === 'Lab' ? 'lab' : 'room'} /></span>
                 <span>
                   <strong>{place.name}</strong>
-                  <small>{place.code} · Level {place.level} · {place.category}</small>
+                  <small>{place.block ? `Block ${place.block} · No. ${place.code.split('·')[1]}` : place.code} · Level {place.level} · {place.category}</small>
                 </span>
                 <Icon name="arrow" />
               </button>

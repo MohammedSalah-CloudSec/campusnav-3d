@@ -12,7 +12,7 @@ The user supplied the official schedule in **Asia/Kuala_Lumpur (UTC+8)**.
 | Required GitHub commits | December 1–7, 2026 | Required date range. Exact cadence and qualifying commit evidence need organizer confirmation. |
 | Submission deadline | December 8, 2026, at 12:00 (`2026-12-08T12:00:00+08:00`) | Submission cutoff. Permission to implement or make qualifying fixes after December 7 remains unspecified. |
 
-The current user instruction keeps work at the documentation and UI/UX preparation stage. Advance to implementation after a user instruction for that phase within the permitted period and confirmation of the applicable rules. A clock reaching the start time does not schedule automatic work.
+The user has authorized implementation one step at a time inside the stated build window. Step 07 implements and tests an internal fictional building. Organizer rules for early work, qualifying commits, and judging access still need confirmation.
 
 ## Before December 1
 
@@ -32,15 +32,15 @@ Prepare content approvals and source annotations as documentation. Record verifi
 
 Each day's work assumes the build window and agent use are permitted. Maintain genuine, reviewable Git history in a private repository during the required dates. A practical target is meaningful progress commits each working day. This is a planning choice, not an inferred organizer minimum. Preserve actual timestamps and confirm how judges will inspect the private repository.
 
-| Date in UTC+8 | Planned milestone | Evidence required before marking complete |
+| Timing (UTC+8 for dates) | Planned milestone | Evidence required before marking complete |
 |---|---|---|
 | December 1 | Initialize the approved application, resolve exact dependencies, create a reviewed lockfile, and establish the strict TypeScript build and test setup. Create/connect a private GitHub repository only when authorized. | Clean install and type check/build results, initial test runner result, dependency review, private visibility and qualifying commit evidence |
 | December 2 | Build the accessible application shell, four-floor controls, search and details. Formalize the schema additions identified in the PRD. | Mobile/desktop flows, schema validation, deterministic search tests, and clearly separated test fixtures |
-| December 3 | Create editable procedural geometry records from authorized references and connect Single Floor and Exploded views with room selection. | Reviewed geometry and room ID mapping, alignment checks, and four-floor rendering validated on mobile without Blender or GLB exports |
-| December 4 | Load the verified public route graph and implement Dijkstra, manual start selection, text directions and matching overlays. | Directed/multi-floor/shortest-path tests, unavailable-route handling and route verification evidence |
-| December 5 | Complete manual-start route flows and conditional official lecturer-office display, then test the core MVP. Preserve the QR integration interfaces. | Manual-start browser flows, approved office-source associations when available, and core-MVP test results |
-| December 6 | Complete responsive, keyboard, screen-reader, error-state and performance validation. Recheck production and development dependency security. | Vitest and Playwright results, physical-device checks, audit findings and asset-budget measurements |
-| December 7 | Complete MVP acceptance review, fix permitted defects, finalize documentation and prepare a private judging/submission package. | Requirements-to-test checklist, actual limitations, authorized data manifest, reproducible build and final qualifying commits |
+| Step 07 | Build and test the four-floor fictional building with editable polygons, room metadata, and directed graph fixtures. | Valid datasets, screenshot review, alternate dataset load, and desktop/mobile tests |
+| Step 07.1 | Improve indoor map clarity in Atlas, Annex, and the isolated FTMK preview. | Before-and-after visual review, recognizable room and floor selection, mobile legend checks, and a production build without FTMK records |
+| Later authorized steps | Implement and test route calculation, manual-start directions, and route overlays against fictional data. Complete responsive, keyboard, screen-reader, error-state and device performance checks. | Directed and multi-floor routing tests, unavailable-route handling, and browser and physical-device test results |
+| Mandatory FTMK integration | After internal validation and source authorization, load approved FTMK geometry and room data, verify public routes, and add official office associations when approved. | Approved data manifest, geometry alignment, on-site route verification, and product acceptance results |
+| By the authorized cutoff | Review acceptance, fix permitted defects, and prepare the private judging package. Disclose any pending FTMK integration. | Requirements-to-test checklist, actual limitations, reproducible build and qualifying commits |
 
 Source approval and public-route verification are the core critical path. Reorder work within the allowed window when needed. Artificial fixtures can verify algorithms and interaction behavior in an internal prototype, but they cannot satisfy acceptance of real FTMK rooms or routes. If approved inputs are unavailable, record the affected feature as blocked and disclose the limitation in the submission.
 
