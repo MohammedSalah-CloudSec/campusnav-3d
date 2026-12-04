@@ -9,6 +9,8 @@ import type { BoxInstance } from './geometry'
 import { mapStyle } from '../styles/map-style'
 import { reliefForFloor, roomBase } from './relief-profile'
 import { buildPlanStairGeometry } from './plan-stairs'
+import { RouteOverlay } from './RouteOverlay'
+import type { DemoRoute } from '../domain/routing'
 
 function createResources() {
   const materials = {
@@ -71,6 +73,7 @@ interface BuildingSceneProps {
   level: Level
   mode: ViewMode
   selectedId: string | undefined
+  route: DemoRoute | undefined
   onSelect: (id: string, trigger?: HTMLButtonElement) => void
 }
 
@@ -227,7 +230,7 @@ function PlanStairRelief({ traces, resources }: {
   return <mesh geometry={geometry} material={resources.surfaces.planStairs} />
 }
 
-export function BuildingScene({ floors, places, level, mode, selectedId, onSelect }: BuildingSceneProps) {
+export function BuildingScene({ floors, places, level, mode, selectedId, route, onSelect }: BuildingSceneProps) {
   const [resources] = useState(createResources)
   const placesById = useMemo(() => new Map(places.map((place) => [place.id, place])), [places])
 
@@ -269,6 +272,7 @@ export function BuildingScene({ floors, places, level, mode, selectedId, onSelec
               })}
               <FloorBorders floor={floor} roomTop={roomBase + profile.roomDepth} rimHeight={profile.rimHeight} active={active}
                 selectedId={selectedId} resources={resources} />
+              {route && <RouteOverlay route={route} level={floor.level} />}
             </group>
           )
         })}

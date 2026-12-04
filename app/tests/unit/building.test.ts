@@ -36,7 +36,7 @@ test('rejects missing references, duplicate identifiers, and wrong-floor associa
     navigation: {
       ...atlas.navigation,
       startIds: ['missing-start'],
-      edges: [{ from: 'missing', to: 'also-missing', kind: 'corridor' }],
+      edges: [{ from: 'missing', to: 'also-missing', kind: 'corridor', cost: 1 }],
     },
   }
   expect(loadDemoBuilding(broken)).toEqual({

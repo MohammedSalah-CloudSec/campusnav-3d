@@ -1,5 +1,11 @@
 # CampusNav 3D changelog
 
+## Phase 01 / Step 08 approved
+
+- Added weighted Dijkstra routes for the fictional Atlas and Annex datasets. Use a manual start and choose a destination from room search or the map.
+- Added demo-unit totals, accessible text directions, and floor-aligned 3D route overlays with stair and elevator transition markers. FTMK directions remain disabled.
+- Approved after strict type checking, lint, a production build, 26 Vitest tests, 7 Chromium tests and an npm audit reporting zero vulnerabilities. Physical-device performance testing remains open.
+
 ## Phase 01 / Step 07.2
 
 - Refined the Step 07.2 local preview with stylized stair tiers built between the PDF's matching tread lines. They preserve the plan alignment, use illustrative heights, and stay separate from the navigation graph.

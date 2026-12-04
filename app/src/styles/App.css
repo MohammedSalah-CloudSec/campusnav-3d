@@ -218,6 +218,20 @@
 .map-marker, .floor-marker { min-height: 32px; min-width: 36px; }
 .connector-marker { display: grid; place-items: center; min-height: 25px; padding: 2px; background: var(--marker-fill); }
 .connector-marker svg { width: 18px; height: 18px; }
+.route-transition {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border: 1px solid var(--teal);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--teal);
+  font-size: .75rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.route-transition svg { width: 14px; height: 14px; }
 .plan-stair-marker {
   display: grid;
   place-items: center;
@@ -288,6 +302,10 @@
 .directions label { font-weight: 650; }
 .directions select { width: 100%; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); padding: 0 6px; }
 .route-button { border: 1px solid #bacbd2; border-radius: 8px; background: var(--subtle); color: var(--muted); font-weight: 650; }
+.route-button:enabled { background: var(--teal); color: white; border-color: var(--teal); }
+.route-steps { padding-inline-start: 22px; display: grid; gap: 5px; }
+.route-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+.route-levels button { min-width: 44px; }
 .text-mode { background: var(--canvas); }
 .text-fallback { grid-area: 2 / 1; max-width: 440px; align-self: center; justify-self: center; padding: 8px; }
 .text-fallback p { color: var(--muted); margin-top: 8px; }

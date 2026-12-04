@@ -1,4 +1,4 @@
-import type { DemoBuildingDataset, Doorway, Polygon } from './building'
+import type { DemoBuildingDataset, DemoEdge, DemoNode, Doorway, Polygon } from './building'
 import { levels } from './explore'
 import { containsPoint, containsPolygon, doorwayRange, isPoint, isSimplePolygon, polygonEdges } from './polygon'
 
@@ -82,14 +82,18 @@ export function validateBuilding(dataset: DemoBuildingDataset): string[] {
 
   const nodes = new Map(dataset.navigation.nodes.map((node) => [node.id, node]))
   if (nodes.size !== dataset.navigation.nodes.length) errors.push('Duplicate navigation node IDs')
+  const approaches = new Set<string>()
   for (const node of dataset.navigation.nodes) {
     const floor = floors.get(node.level)
     if (!validId(node.id) || !floor || !isPoint(node.position) || !containsPoint(floor.slab, node.position)
       || !['entrance', 'junction', 'room-approach', 'stairs', 'lift'].includes(node.kind)) {
       errors.push(`Invalid node: ${node.id}`)
     }
-    if (node.kind === 'room-approach' && places.get(node.placeId)?.level !== node.level) {
-      errors.push(`Invalid room approach: ${node.id}`)
+    if (node.kind === 'room-approach') {
+      if (places.get(node.placeId)?.level !== node.level || approaches.has(node.placeId)) {
+        errors.push(`Invalid room approach: ${node.id}`)
+      }
+      approaches.add(node.placeId)
     }
     if ((node.kind === 'stairs' || node.kind === 'lift') && !floor?.connectors.some(
       (connector) => connector.id === node.connectorId && connector.kind === node.kind,
@@ -102,8 +106,13 @@ export function validateBuilding(dataset: DemoBuildingDataset): string[] {
     if (kind !== 'entrance' && kind !== 'stairs' && kind !== 'lift') errors.push(`Invalid start: ${id}`)
   }
 
+  return [...errors, ...validateDemoEdges(nodes, dataset.navigation.edges)]
+}
+
+export function validateDemoEdges(nodes: ReadonlyMap<string, DemoNode>, edges: readonly DemoEdge[]) {
+  const errors: string[] = []
   const directedPairs = new Set<string>()
-  for (const edge of dataset.navigation.edges) {
+  for (const edge of edges) {
     const from = nodes.get(edge.from)
     const to = nodes.get(edge.to)
     const pair = `${edge.from}:${edge.to}`
@@ -113,7 +122,9 @@ export function validateBuilding(dataset: DemoBuildingDataset): string[] {
           && from.kind === edge.kind && to.kind === edge.kind
           && from.connectorId === to.connectorId && from.level !== to.level
     )
-    if (!validConnection || edge.from === edge.to || directedPairs.has(pair)) errors.push(`Invalid directed edge: ${pair}`)
+    if (!validConnection || edge.from === edge.to || directedPairs.has(pair) || !positive(edge.cost)) {
+      errors.push(`Invalid directed edge: ${pair}`)
+    }
     directedPairs.add(pair)
   }
 

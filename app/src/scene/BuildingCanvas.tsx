@@ -34,8 +34,8 @@ export function BuildingCanvas({ command, onReady, onFailure, onLevel, floors, .
   const overlay = useRef<HTMLDivElement>(null)
   const bounds = useMemo(() => floorBounds(floors), [floors])
   const visibleFloors = useMemo(() => floorsForView(floors, scene.level, scene.mode), [floors, scene.level, scene.mode])
-  const markers = useMemo(() => markersForView(visibleFloors, scene.places, scene.mode, scene.level),
-    [visibleFloors, scene.places, scene.mode, scene.level])
+  const markers = useMemo(() => markersForView(visibleFloors, scene.places, scene.mode, scene.level, scene.route),
+    [visibleFloors, scene.places, scene.mode, scene.level, scene.route])
 
   useEffect(() => {
     const probe = document.createElement('canvas')

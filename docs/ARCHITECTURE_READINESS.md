@@ -80,7 +80,7 @@ These tests are planned. Existing environment smoke tests are the only runtime e
 
 | Item | Assessment and next evidence |
 |---|---|
-| Hackathon development window | **Blocks implementation and installs.** Confirm the organizer's permitted start and end, timezone, and what work may be done in that window. No event or dates were inferred. |
+| Hackathon development window | The user supplied the December 1, 2026 at 00:00 build start, December 1–7 GitHub commit period, and December 8 at 12:00 submission deadline in Asia/Kuala_Lumpur (UTC+8). On December 4 the user reported that organizers confirmed AI development tools are permitted, and authorized Step 08. Rules on earlier preparation, exact qualifying commit cadence, judging access, and post-December-7 changes remain open. |
 | Missing project documents | The user supplied the scope for this review. If PRD, README, or roadmap arrive with different requirements, reconcile the differences before relying on them. |
 | University records and access rights | **Block the university model and campus-facing data.** Obtain authorized geometry, public route verification, room/academic approvals, labels, and intended audience and distribution rights. Four floors are a product requirement and do not establish names or layout. |
 | QR inventory and placement | MVP scope is the position interface plus manual start selection. Actual scans and marker deployment await approved marker data and physical placement verification. Position is a point-in-time estimate from a fixed marker, not a tracking service. |

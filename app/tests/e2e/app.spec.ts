@@ -144,7 +144,7 @@ test('desktop 3D renders, orbits, selects rooms, and keeps the shell in sync', a
   await expect(roomMarker(page, 'Media Lab', 2)).toHaveAttribute('aria-pressed', 'true')
   await expect(levelStatus).toHaveText('Level 2 · Four-level view')
   await page.getByLabel('Starting point', { exact: true }).selectOption('atlas-entrance-1')
-  await expect(page.getByRole('button', { name: 'Calculate route' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Calculate route' })).toBeEnabled()
   if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/step-07-desktop-exploded.png`, fullPage: true })
 
   await page.getByRole('button', { name: 'Show on map' }).click()

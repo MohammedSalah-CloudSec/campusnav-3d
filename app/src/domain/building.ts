@@ -67,6 +67,14 @@ export interface DemoEdge {
   readonly from: string
   readonly to: string
   readonly kind: 'corridor' | 'stairs' | 'lift'
+  readonly cost: number
+}
+
+export interface DemoNavigation {
+  readonly status: 'demo-only'
+  readonly nodes: readonly DemoNode[]
+  readonly edges: readonly DemoEdge[]
+  readonly startIds: readonly string[]
 }
 
 export interface DemoBuildingDataset {
@@ -76,10 +84,5 @@ export interface DemoBuildingDataset {
   readonly frame: 'local-xz-arbitrary-units'
   readonly floors: readonly BuildingFloor[]
   readonly places: readonly Place[]
-  readonly navigation: {
-    readonly status: 'demo-only'
-    readonly nodes: readonly DemoNode[]
-    readonly edges: readonly DemoEdge[]
-    readonly startIds: readonly string[]
-  }
+  readonly navigation: DemoNavigation
 }

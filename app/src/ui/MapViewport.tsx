@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import type { Level, Place, ViewMode } from '../domain/explore'
 import type { BuildingFloor } from '../domain/building'
+import type { DemoRoute } from '../domain/routing'
 import { levels } from '../domain/explore'
 import type { CameraCommand } from '../scene/camera-command'
 import { SceneBoundary } from '../scene/SceneBoundary'
@@ -22,6 +23,7 @@ interface ViewportProps {
   places: readonly Place[]
   reference: boolean
   floors: readonly BuildingFloor[]
+  route: DemoRoute | undefined
   onLevel: (level: Level) => void
   onMode: (mode: ViewMode) => void
   onCameraCommand: (command: CameraCommand) => void
@@ -29,7 +31,7 @@ interface ViewportProps {
 }
 
 export function MapViewport({
-  level, mode, textView, command, selectedId, places, floors, reference,
+  level, mode, textView, command, selectedId, places, floors, reference, route,
   onLevel, onMode, onCameraCommand, onSelect,
 }: ViewportProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
@@ -91,7 +93,7 @@ export function MapViewport({
               <Suspense fallback={null}>
                 <BuildingCanvas level={level} mode={mode} command={command}
                   selectedId={selectedId} places={places} floors={floors} onLevel={onLevel} onSelect={onSelect}
-                  onReady={onReady} onFailure={onFailure} />
+                  route={route} onReady={onReady} onFailure={onFailure} />
               </Suspense>
             </SceneBoundary>
             {status === 'loading' && <p role="status" className="scene-loading">Loading 3D map…</p>}
@@ -119,7 +121,7 @@ export function MapViewport({
         <div className="text-fallback">
           <h2>{textView ? 'Explore by text' : '3D map unavailable'}</h2>
           {unavailable && !textView && <p role="status">The 3D view could not run on this device.</p>}
-          <p>{reference ? 'Search or browse the FTMK room directory without the map.' : 'Search or browse demo rooms below. Room details and manual start selection work without the map.'}</p>
+          <p>{reference ? 'Search or browse the FTMK room directory without the map.' : 'Search or browse demo rooms and read directions without the map.'}</p>
           {!textView && (
             <button type="button" className="secondary-button" onClick={retry}>Retry 3D map</button>
           )}

@@ -12,7 +12,7 @@ The user supplied the official schedule in **Asia/Kuala_Lumpur (UTC+8)**.
 | Required GitHub commits | December 1–7, 2026 | Required date range. Exact cadence and qualifying commit evidence need organizer confirmation. |
 | Submission deadline | December 8, 2026, at 12:00 (`2026-12-08T12:00:00+08:00`) | Submission cutoff. Permission to implement or make qualifying fixes after December 7 remains unspecified. |
 
-The user has authorized implementation one step at a time inside the stated build window. Step 07 implements and tests an internal fictional building. Organizer rules for early work, qualifying commits, and judging access still need confirmation.
+The user has authorized implementation one step at a time inside the stated build window. On December 4, 2026, the user reported that the organizers confirmed AI development tools are permitted and authorized Step 08. Rules for early work, qualifying commits, and judging access still need confirmation.
 
 ## Before December 1
 
@@ -65,7 +65,7 @@ After the MVP and a separate scope decision, consider weekly academic timetables
 
 | Blocker | Owner or source | Next evidence |
 |---|---|---|
-| Early implementation and competition-agent rules | Developer with organizer | Written rules or confirmation of what preparation and coding are permitted |
+| Early implementation rules | Developer with organizer | Confirmation of what earlier preparation counts |
 | Commit cadence and private judging access | Developer with organizer | Qualifying commit definition, applicable timezone, reviewer access and artifact requirements |
 | Changes after December 7 | Developer with organizer | Whether fixes/build changes are allowed before the December 8 submission cutoff |
 | Publication and redistribution rights | Developer with university/supervisor | Specific scope covering PDF-derived assets, university branding, room and staff information, and submission audience |

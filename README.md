@@ -8,7 +8,7 @@ Phase 01 has a working responsive shell and an interactive 3D preview with edita
 
 ## Hackathon schedule
 
-All competition dates use **Asia/Kuala_Lumpur (UTC+8)**. These are the official schedule details supplied by the user. An organizer rules document or event URL has not yet been supplied.
+All competition dates use **Asia/Kuala_Lumpur (UTC+8)**. These are the official schedule details supplied by the user. On December 4, 2026, the user reported that the organizers confirmed AI development tools are permitted. An organizer rules document or event URL has not yet been supplied.
 
 | Milestone | Supplied schedule |
 |---|---|
@@ -83,7 +83,7 @@ The browser suite needs the Chromium revision supported by the project's Playwri
 
 ## Known limitations
 
-The preview uses fictional rooms and geometry. Route calculation is unavailable, and QR remains optional P1 after the core MVP is complete and tested. Real FTMK geometry, room records, and public routes require approval and verification. The renderer requires WebGL 2. Text view supports room browsing on devices without it. Physical mobile graphics performance is still unverified.
+Atlas and Annex offer fictional routes with manual start selection, room destinations, text instructions, and 3D overlays. Costs are in demo units. The workstation-local FTMK preview keeps routing disabled pending verified public routes and data approval. QR remains optional P1 after core MVP testing. The renderer requires WebGL 2. Text view supports room browsing and demo directions without it. Physical mobile graphics performance is still unverified.
 
 ## Information, permissions and repository
 
@@ -91,7 +91,7 @@ The FTMK PDF is the primary design reference. Its inspected pages and limitation
 
 Supervisor approval has been obtained, as reported by the user. Confirm publication, redistribution, university branding, and judging-access permissions separately. Use only authorized, verified university information, and record the evidence supporting published fields and routes. Keep the repository private and restrict its contents and access to the authorized audience. Private hosting alone does not establish permission to upload source documents, staff details, or university assets.
 
-The project has one developer, with Codex as the primary coding agent subject to competition rules. Confirm those rules before coding. ILMUcode remains deferred until onboarding. Publishing, deployment, and repository visibility changes require separate approval.
+The project has one developer, with Codex as the primary coding agent under the user-reported organizer confirmation. ILMUcode remains deferred until onboarding. Publishing, deployment, and repository visibility changes require separate approval.
 
 ## Documentation verification
 

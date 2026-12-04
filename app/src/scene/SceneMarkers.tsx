@@ -18,7 +18,7 @@ export function MarkerProjection({ overlay, markers, selectedId }: {
 }) {
   const screen = useRef(new Vector3())
   const ordered = useMemo(() => markers.map((marker, index) => ({
-    marker, index, priority: marker.kind === 'floor'
+    marker, index, priority: marker.kind === 'floor' || marker.kind === 'route-transition'
       ? 1 : marker.kind === 'connector' ? 2 : marker.kind === 'plan-stair' ? 4 : marker.place.id === selectedId ? 0 : 3,
   })).sort((a, b) => a.priority - b.priority), [markers, selectedId])
 
@@ -79,6 +79,12 @@ export function SceneMarkers({ overlay, markers, level, selectedId, onLevel, onS
   return (
     <div className="scene-markers" ref={overlay}>
       {markers.map((marker) => {
+        if (marker.kind === 'route-transition') return (
+          <span key={`route-${marker.id}`} className="route-transition" role="img"
+            aria-label={`Route ${marker.symbol === 'lift' ? 'elevator' : 'stairs'} on Level ${marker.level} ${marker.departure ? 'to' : 'from'} Level ${marker.otherLevel}`}>
+            <Icon name={marker.symbol} /> <span>{marker.departure ? 'To' : 'From'} L{marker.otherLevel}</span>
+          </span>
+        )
         if (marker.kind === 'plan-stair') return (
           <span key={`plan-stair-${marker.level}-${marker.id}`} className="plan-stair-marker"
             role="img" aria-label={`Illustrative stairs on Level ${marker.level}`}>

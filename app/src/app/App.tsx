@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getDemoBuilding, getDemoStarts } from '../data/building-repository'
 import { loadLocalReference } from '../data/local-reference'
 import type { LocalReference } from '../data/local-reference'
 import type { DemoBuildingDataset } from '../domain/building'
 import { findPlaces } from '../domain/explore'
 import type { CategoryFilter, Level, Place, StartPoint, ViewMode } from '../domain/explore'
+import { routeToDemoRoom } from '../domain/routing'
 import { Icon } from '../ui/Icon'
 import { MapViewport } from '../ui/MapViewport'
 import type { CameraCommand } from '../scene/camera-command'
@@ -50,6 +51,7 @@ function BuildingApp({ dataset, starts }: {
   const [selectedId, setSelectedId] = useState<string>()
   const [expanded, setExpanded] = useState(false)
   const [startId, setStartId] = useState('')
+  const [routing, setRouting] = useState(false)
   const [textView, setTextView] = useState(false)
   const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null)
   const [focusRequest, setFocusRequest] = useState(0)
@@ -61,6 +63,11 @@ function BuildingApp({ dataset, starts }: {
   const reference = dataset.kind === 'local-reference'
   const directoryTitle = reference ? 'FTMK spaces' : 'Demo places'
   const selectedPlace = places.find((place) => place.id === selectedId)
+  const routeResult = useMemo(() =>
+    dataset.kind === 'fictional' && routing && startId && selectedId
+      ? routeToDemoRoom(dataset.navigation, startId, selectedId)
+      : undefined, [dataset, routing, startId, selectedId])
+  const route = routeResult?.status === 'success' ? routeResult : undefined
   const hasFootprint = selectedPlace !== undefined && dataset.floors.some((floor) =>
     floor.rooms.some((room) => room.placeId === selectedPlace.id))
   const directoryLevel = textView && !query.trim() && levelFilter === 'all' ? level : levelFilter
@@ -89,6 +96,7 @@ function BuildingApp({ dataset, starts }: {
 
   function closeDetails() {
     setSelectedId(undefined)
+    setRouting(false)
     const trigger = lastTrigger.current
     if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus()
     if (document.activeElement !== trigger) searchInput.current?.focus()
@@ -101,6 +109,11 @@ function BuildingApp({ dataset, starts }: {
     setMode('single')
     setTextView(false)
     setCameraCommand({ action: 'reset' })
+    resultHeading.current?.focus()
+  }
+
+  function showRouteLevel(routeLevel: Level) {
+    setLevel(routeLevel)
     resultHeading.current?.focus()
   }
 
@@ -130,7 +143,7 @@ function BuildingApp({ dataset, starts }: {
         <div className="map-region">
           <h2 ref={resultHeading} tabIndex={-1} className="sr-only">Map and level controls</h2>
           <MapViewport level={level} mode={mode} textView={textView} command={cameraCommand}
-            selectedId={selectedId} places={places} floors={dataset.floors} reference={reference}
+            selectedId={selectedId} places={places} floors={dataset.floors} reference={reference} route={route}
             onLevel={setLevel} onMode={setMode} onCameraCommand={setCameraCommand} onSelect={selectScenePlace} />
         </div>
 
@@ -145,7 +158,9 @@ function BuildingApp({ dataset, starts }: {
           <div id="explore-panel" className="panel-content" ref={panelContent} tabIndex={-1}>
             {selectedPlace && (
               <RoomDetails place={selectedPlace} starts={starts} startId={startId} reference={reference} hasFootprint={hasFootprint}
-                onStart={setStartId} onShowOnMap={showOnMap} onClose={closeDetails} />
+                routeResult={routeResult} onStart={setStartId} onCalculate={() => setRouting(true)}
+                onClearRoute={() => setRouting(false)} onRouteLevel={showRouteLevel}
+                onShowOnMap={showOnMap} onClose={closeDetails} />
             )}
             <section aria-labelledby="results-heading" className="directory">
               <div className="directory-heading">

@@ -22,7 +22,11 @@ function makeDemoBuilding(alternative: boolean): DemoBuildingDataset {
   const startIds: string[] = []
 
   function connect(from: string, to: string, kind: DemoEdge['kind'] = 'corridor') {
-    edges.push({ from, to, kind }, { from: to, to: from, kind })
+    const [ax, az] = nodes.find((node) => node.id === from)!.position
+    const [bx, bz] = nodes.find((node) => node.id === to)!.position
+    // Connector costs describe the fictional graph, independent of floor display offsets.
+    const cost = kind === 'stairs' ? 6 : kind === 'lift' ? 4 : Math.hypot(bx - ax, bz - az)
+    edges.push({ from, to, kind, cost }, { from: to, to: from, kind, cost })
   }
 
   const floors = levels.map((level): BuildingFloor => {
