@@ -2,8 +2,11 @@ import type { BuildingFloor, PlanStairFlight, PlanStairTrace, PointXZ, Polygon, 
 import { levels } from '../domain/explore'
 import type { Level, Place } from '../domain/explore'
 import { containsPoint, isSimplePolygon } from '../domain/polygon'
+import { parseVerifiedGraph } from '../domain/reference-routing'
+import type { VerifiedGraph } from '../domain/reference-routing'
 
 export interface LocalReference {
+  verifiedGraph?: VerifiedGraph
   id: string
   name: string
   kind: 'local-reference'
@@ -107,7 +110,9 @@ export function parseLocalReference(value: unknown): LocalReference {
     throw new Error('Invalid local plan')
   }
   const places = parsePlaces(value.places)
-  return { id: value.id, name: value.name, kind: value.kind, places, floors: parseFloors(value.floors, places) }
+  const floors = parseFloors(value.floors, places)
+  const verifiedGraph = parseVerifiedGraph(value.verifiedGraph, floors, places)
+  return { id: value.id, name: value.name, kind: value.kind, places, floors, ...(verifiedGraph ? { verifiedGraph } : {}) }
 }
 
 export async function loadLocalReference(signal: AbortSignal) {

@@ -300,6 +300,12 @@
 .directions { display: grid; gap: 8px; padding: 12px; background: var(--teal-soft); border-radius: var(--radius); }
 .directions h3 { color: var(--teal); font-size: 1rem; }
 .directions label { font-weight: 650; }
+.destination-label { font-weight: 650; }
+.reference-start { display: grid; gap: 6px; }
+.reference-start-field { display: flex; gap: 6px; }
+.reference-start-field input { min-width: 0; flex: 1; padding: 0 8px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); }
+.reference-start-options { list-style: none; padding: 0; display: grid; gap: 4px; max-height: 200px; overflow-y: auto; }
+.reference-start-options button { width: 100%; justify-content: start; text-align: start; }
 .directions select { width: 100%; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); padding: 0 6px; }
 .route-button { border: 1px solid #bacbd2; border-radius: 8px; background: var(--subtle); color: var(--muted); font-weight: 650; }
 .route-button:enabled { background: var(--teal); color: white; border-color: var(--teal); }

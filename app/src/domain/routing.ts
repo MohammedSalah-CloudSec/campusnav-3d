@@ -19,8 +19,16 @@ export type RouteResult = DemoRoute | { status: 'invalid-graph' | 'missing-endpo
 
 /** The graph is small enough to scan the unsettled nodes on each iteration. */
 export function shortestDemoPath(graph: DemoNavigation, startId: string, destinationId: string): RouteResult {
+  if (graph.status !== 'demo-only' || validateDemoEdges(new Map(graph.nodes.map((node) => [node.id, node])), graph.edges).length) {
+    return { status: 'invalid-graph' }
+  }
+  return shortestPath(graph, startId, destinationId)
+}
+
+export function shortestPath(graph: Pick<DemoNavigation, 'nodes' | 'edges'>, startId: string, destinationId: string): RouteResult {
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]))
-  if (graph.status !== 'demo-only' || nodes.size !== graph.nodes.length || validateDemoEdges(nodes, graph.edges).length) {
+  if (nodes.size !== graph.nodes.length || graph.edges.some((edge) =>
+    !nodes.has(edge.from) || !nodes.has(edge.to) || edge.from === edge.to || !Number.isFinite(edge.cost) || edge.cost <= 0)) {
     return { status: 'invalid-graph' }
   }
   const start = nodes.get(startId)
@@ -77,8 +85,9 @@ function toSteps(nodes: ReadonlyMap<string, DemoNode>, edges: readonly DemoEdge[
     const to = nodes.get(edge.to)!
     const last = steps.at(-1)
     if (edge.kind === 'corridor') {
-      if (last?.kind === 'walk') last.points.push(to.position)
-      else steps.push({ kind: 'walk', level: from.level, points: [from.position, to.position] })
+      const turns = edge.waypoints ?? []
+      if (last?.kind === 'walk') last.points.push(...turns, to.position)
+      else steps.push({ kind: 'walk', level: from.level, points: [from.position, ...turns, to.position] })
     } else if (last?.kind === edge.kind && last.to.id === from.id) {
       // Combine consecutive stops through the same connector into one instruction.
       last.to = to

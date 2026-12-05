@@ -272,7 +272,7 @@ export function BuildingScene({ floors, places, level, mode, selectedId, route, 
               })}
               <FloorBorders floor={floor} roomTop={roomBase + profile.roomDepth} rimHeight={profile.rimHeight} active={active}
                 selectedId={selectedId} resources={resources} />
-              {route && <RouteOverlay route={route} level={floor.level} />}
+              {route && <RouteOverlay route={route} level={floor.level} schematic={schematic} />}
             </group>
           )
         })}

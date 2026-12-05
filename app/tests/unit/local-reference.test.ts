@@ -14,9 +14,17 @@ const fixture = {
 }
 
 test('the local reference supports bilingual search and keeps traversal records out of the preview', () => {
-  const result = parseLocalReference(fixture)
+  const result = parseLocalReference({
+    ...fixture,
+    navigation: { status: 'demo-only', startIds: ['sample-start'] },
+    floors: fixture.floors.map((floor) => ({
+      ...floor, entrances: [{ id: 'sample-start' }], corridors: [outline], connectors: [{ id: 'sample-lift' }],
+    })),
+  })
   expect(findPlaces(result.places, 'makmal contoh A 1', 'Lab', 2).map((place) => place.id)).toEqual(['sample-lab'])
+  expect(result).not.toHaveProperty('navigation')
   expect(result.floors.flatMap((floor) => floor.entrances)).toEqual([])
+  expect(result.floors.flatMap((floor) => floor.corridors)).toEqual([])
   expect(result.floors.flatMap((floor) => floor.connectors)).toEqual([])
 })
 

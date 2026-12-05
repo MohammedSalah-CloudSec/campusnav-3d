@@ -24,6 +24,7 @@ interface ViewportProps {
   reference: boolean
   floors: readonly BuildingFloor[]
   route: DemoRoute | undefined
+  synthetic: boolean
   onLevel: (level: Level) => void
   onMode: (mode: ViewMode) => void
   onCameraCommand: (command: CameraCommand) => void
@@ -31,7 +32,7 @@ interface ViewportProps {
 }
 
 export function MapViewport({
-  level, mode, textView, command, selectedId, places, floors, reference, route,
+  level, mode, textView, command, selectedId, places, floors, reference, route, synthetic,
   onLevel, onMode, onCameraCommand, onSelect,
 }: ViewportProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
@@ -114,14 +115,14 @@ export function MapViewport({
               </button>
             </div>
             <MapLegend entries={legendEntries} planReference={reference} />
-            <p className="schematic-caption">{reference ? 'PDF schematic · Illustrative relief · Not to scale' : 'Fictional 3D model · Not to scale'}</p>
+            <p className="schematic-caption">{synthetic ? 'Synthetic route overlay · For testing only' : reference ? 'PDF schematic · Illustrative relief · Not to scale' : 'Fictional 3D model · Not to scale'}</p>
           </div>
         </>
       ) : (
         <div className="text-fallback">
           <h2>{textView ? 'Explore by text' : '3D map unavailable'}</h2>
           {unavailable && !textView && <p role="status">The 3D view could not run on this device.</p>}
-          <p>{reference ? 'Search or browse the FTMK room directory without the map.' : 'Search or browse demo rooms and read directions without the map.'}</p>
+          <p>{synthetic ? 'Read the synthetic test steps without the map.' : reference ? 'Search or browse the FTMK room directory without the map.' : 'Search or browse demo rooms and read directions without the map.'}</p>
           {!textView && (
             <button type="button" className="secondary-button" onClick={retry}>Retry 3D map</button>
           )}

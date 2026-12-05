@@ -16,6 +16,7 @@ interface SearchProps {
   category: CategoryFilter
   availableCategories: ReadonlySet<CategoryFilter>
   reference: boolean
+  destinationLabel: boolean
   level: Level | 'all'
   inputRef: Ref<HTMLInputElement>
   onQuery: (query: string) => void
@@ -24,15 +25,16 @@ interface SearchProps {
   onSubmit: () => void
 }
 
-export function PlaceSearch({ query, category, availableCategories, level, reference, inputRef, onQuery, onCategory, onLevel, onSubmit }: SearchProps) {
+export function PlaceSearch({ query, category, availableCategories, level, reference, destinationLabel, inputRef, onQuery, onCategory, onLevel, onSubmit }: SearchProps) {
   return (
     <form className="place-search" role="search" aria-label={reference ? 'Find an FTMK room' : 'Find a demo room'}
       onSubmit={(event) => { event.preventDefault(); onSubmit() }}>
       <h1>Explore</h1>
+      {destinationLabel && <label className="destination-label" htmlFor="place-query">Destination</label>}
       <div className="search-input">
-        <label className="sr-only" htmlFor="place-query">Search rooms</label>
+        {!destinationLabel && <label className="sr-only" htmlFor="place-query">Search rooms</label>}
         <Icon name="search" />
-        <input id="place-query" ref={inputRef} type="search" placeholder="Search rooms or codes"
+        <input id="place-query" ref={inputRef} type="search" placeholder={destinationLabel ? 'Type a destination name or code' : 'Search rooms or codes'}
           value={query} onChange={(event) => onQuery(event.target.value)} />
         {query && (
           <button className="icon-button clear-query" type="button" aria-label="Clear search"

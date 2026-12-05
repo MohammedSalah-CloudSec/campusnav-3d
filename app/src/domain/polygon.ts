@@ -58,6 +58,11 @@ export function containsPolygon(outer: Polygon, inner: Polygon) {
   ))
 }
 
+export function polygonsTouch(a: Polygon, b: Polygon) {
+  return a.some((point) => containsPoint(b, point)) || b.some((point) => containsPoint(a, point))
+    || polygonEdges(a).some(([p, q]) => polygonEdges(b).some(([r, s]) => properCrossing(p, q, r, s)))
+}
+
 export function doorwayRange(a: PointXZ, b: PointXZ, door: Doorway) {
   const half = door.width / (2 * Math.hypot(b[0] - a[0], b[1] - a[1]))
   return [door.center - half, door.center + half] as const

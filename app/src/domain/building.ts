@@ -68,6 +68,7 @@ export interface DemoEdge {
   readonly to: string
   readonly kind: 'corridor' | 'stairs' | 'lift'
   readonly cost: number
+  readonly waypoints?: readonly PointXZ[]
 }
 
 export interface DemoNavigation {
